@@ -2,8 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { Button } from "./ui/button";
-import { Plus } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addTodo } from "@/actions/todo-action";
 import { toast } from "sonner";
 
@@ -13,10 +12,12 @@ interface TodoInput {
 
 export const TodoForm: React.FC = () => {
   const [title, setTitle] = useState<string>("");
+  const queryClient = useQueryClient();
 
   const mutation = useMutation({
     mutationFn: async (data: TodoInput) => await addTodo(data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["todos"] });
       toast.success("Todo added successfully");
       setTitle("");
     },
